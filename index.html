@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>清新之城 · 模拟经营</title>
+<style>
+  /* ============ 基础与配色（清爽简约） ============ */
+  :root{
+    --bg:#f4f7f6;
+    --card:#ffffff;
+    --ink:#2b3a3a;
+    --ink-soft:#6b7c7a;
+    --line:#e6eeec;
+    --teal:#4f9d8f;
+    --teal-soft:#e7f2f0;
+    --sand:#f3e9d8;
+    --gold:#d9a441;
+    --radius:18px;
+    --shadow:0 2px 10px rgba(60,90,85,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:16px clamp(12px,3vw,24px)}
+
+  /* ============ 顶栏 ============ */
+  header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .logo{width:42px;height:42px;border-radius:14px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .brand h1{font-size:clamp(18px,2.5vw,22px);font-weight:700;letter-spacing:.5px}
+  .brand .sub{font-size:12px;color:var(--ink-soft)}
+  .level-badge{margin-left:auto;background:var(--teal);color:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+
+  /* 资源胶囊 */
+  .res-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .res{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:8px 12px;display:flex;align-items:center;gap:7px;flex:1 1 auto;min-width:120px;
+    box-shadow:var(--shadow);
+  }
+  .res .ic{font-size:17px}
+  .res .lab{font-size:11px;color:var(--ink-soft);display:block}
+  .res .val{font-weight:700;font-size:15px}
+  .res .rate{font-size:11px;color:var(--teal);margin-left:4px}
+
+  /* ============ 城市剪影 ============ */
+  .skyline{
+    background:linear-gradient(180deg,#eef5f3 0%,#f7fbf9 100%);
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 16px 8px;box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden;
+  }
+  .skyline .scene{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:120px;flex-wrap:wrap}
+  .bld{border-radius:10px 10px 0 0;background:#cfe3df;position:relative}
+  .bld::after{content:"";position:absolute;inset:14% 22%;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  .bld i{background:#eef6f4;border-radius:2px;display:block}
+  .skyline .hint{text-align:center;font-size:12px;color:var(--ink-soft);padding:10px 0 4px}
+
+  /* ============ 区块标题 ============ */
+  .sec-title{display:flex;align-items:baseline;gap:10px;margin:18px 0 10px}
+  .sec-title h2{font-size:16px;font-weight:700}
+  .sec-title span{font-size:12px;color:var(--ink-soft)}
+
+  /* ============ 卡片网格 ============ */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
+  }
+  .card .head{display:flex;align-items:center;gap:10px}
+  .card .head .ic{width:40px;height:40px;border-radius:12px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+  .card .head .nm{font-weight:700;font-size:15px}
+  .card .head .lv{margin-left:auto;font-size:12px;color:var(--teal);font-weight:600;background:var(--teal-soft);border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .card .desc{font-size:12.5px;color:var(--ink-soft)}
+  .card .stat{font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 12px}
+  .card .stat b{color:var(--ink)}
+
+  /* 按钮 */
+  .btn{
+    border:none;border-radius:13px;padding:11px 14px;font-size:14px;font-weight:600;
+    cursor:pointer;transition:transform .08s ease,opacity .15s;display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--teal);color:#fff}
+  .btn.primary:disabled{background:#c9d6d3;color:#fff;cursor:not-allowed}
+  .btn.ghost{background:var(--sand);color:#7a6432}
+  .btn.ghost:disabled{background:#eee;color:#aaa;cursor:not-allowed}
+  .btn .cost{font-weight:700}
+  .lock-note{font-size:12px;color:var(--ink-soft);text-align:center;padding:8px 0}
+
+  /* 员工槽位 */
+  .staff-meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)}
+  .staff-meta b{color:var(--teal)}
+  .tag{font-size:11px;border-radius:999px;padding:2px 9px;background:var(--teal-soft);color:var(--teal)}
+
+  /* 城市升级大卡 */
+  .city-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-top:16px}
+  .city-card .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .city-card .info{flex:1 1 220px}
+  .city-card .name{font-weight:700;font-size:16px}
+  .progress{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}
+  .progress>i{display:block;height:100%;background:var(--teal);border-radius:999px;transition:width .25s}
+  .progress-label{font-size:12px;color:var(--ink-soft);margin-top:5px}
+
+  footer{margin-top:18px;display:flex;justify-content:center}
+  .reset-btn{background:none;border:none;color:var(--ink-soft);font-size:12px;cursor:pointer;text-decoration:underline}
+
+  /* 弹窗 */
+  .modal-mask{position:fixed;inset:0;background:rgba(30,50,47,.35);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal{background:#fff;border-radius:20px;padding:22px;max-width:360px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+  .modal h3{font-size:17px;margin-bottom:8px}
+  .modal p{font-size:13.5px;color:var(--ink-soft);margin-bottom:16px}
+  .modal .btn{width:100%}
+
+  /* 手机适配 */
+  @media (max-width:560px){
+    .grid{grid-template-columns:1fr}
+    .res{min-width:calc(50% - 8px)}
+    .card{padding:13px}
+    .level-badge{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 顶栏 -->
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🏙️</div>
+      <div>
+        <h1>清新之城</h1>
+        <div class="sub">清爽简约的城市经营 · 只升级，不摆建筑</div>
+      </div>
+    </div>
+    <div class="level-badge" id="cityBadge">城市 Lv.1</div>
+  </header>
+
+  <!-- 资源栏 -->
+  <div class="res-bar" id="resBar"></div>
+
+  <!-- 城市剪影 -->
+  <section class="skyline">
+    <div class="scene" id="scene"></div>
+    <div class="hint" id="skylineHint"></div>
+  </section>
+
+  <!-- 区域升级 -->
+  <div class="sec-title"><h2>城市区域</h2><span>点击升级，等级越高产出越强</span></div>
+  <div class="grid" id="zoneGrid"></div>
+
+  <!-- 员工招募 -->
+  <div class="sec-title">
+    <h2>团队与员工</h2>
+    <span id="staffSlot" class="staff-meta"></span>
+  </div>
+  <div class="grid" id="staffGrid"></div>
+
+  <!-- 城市等级 -->
+  <section class="city-card">
+    <div class="row">
+      <div class="info">
+        <div class="name">🏛️ 城市发展等级</div>
+        <div class="progress"><i id="expBar" style="width:0%"></i></div>
+        <div class="progress-label" id="expLabel"></div>
+      </div>
+      <button class="btn primary" id="cityUpBtn"></button>
+    </div>
+  </section>
+
+  <footer><button class="reset-btn" id="resetBtn">重新开始（清空存档）</button></footer>
+</div>
+
+<script>
+/* =====================================================================
+ * 清新之城 · 模拟经营
+ * 单文件原生 JS，状态驱动重渲染；localStorage 存档 + 离线收益
+ * ===================================================================== */
+
+// ---------- 配置 ----------
+const ZONES = [
+  { id:'residential', icon:'🏠', name:'住宅区', desc:'吸引居民入住，人口定期缴纳税金', baseCost:50,  growth:1.35, unlock:1 },
+  { id:'commercial',  icon:'🏪', name:'商业区', desc:'商铺带来稳定的金币收入',       baseCost:80,  growth:1.38, unlock:1 },
+  { id:'industrial',  icon:'🏭', name:'工业区', desc:'高产出金币，但会拉低满意度',   baseCost:130, growth:1.42, unlock:2 },
+  { id:'park',        icon:'🌳', name:'公园绿地', desc:'提升满意度，并加快人口增长', baseCost:60,  growth:1.35, unlock:2 },
+  { id:'civic',       icon:'🏛️', name:'市政中心', desc:'每级提升全局金币产出 6%',   baseCost:220, growth:1.50, unlock:3 },
+];
+
+const STAFF = [
+  { id:'assistant', icon:'🧑‍💼', name:'市长助理',   desc:'全局金币产出 +10%',            cost:100, unlock:1, apply:b=>b.cashMul*=1.10 },
+  { id:'planner',   icon:'📐',  name:'城市规划员', desc:'所有区域升级费用 -10%',        cost:260, unlock:2, apply:b=>b.costMul*=0.90 },
+  { id:'finance',   icon:'💰',  name:'财务主管',   desc:'商业、工业金币产出 +15%',      cost:300, unlock:2, apply:b=>b.bizMul*=1.15 },
+  { id:'recruiter', icon:'📣',  name:'招商专员',   desc:'人口增长速度 +20%',            cost:350, unlock:3, apply:b=>b.popMul*=1.20 },
+  { id:'designer',  icon:'🎨',  name:'景观设计师', desc:'公园效果 +15%，满意度回升 +20%',cost:420, unlock:3, apply:b=>{b.parkMul*=1.15; b.happyMul*=1.20;} },
+  { id:'advisor',   icon:'🌟',  name:'资深顾问',   desc:'全局金币 +15%，升级费用 -8%',  cost:800, unlock:5, apply:b=>{b.cashMul*=1.15; b.costMul*=0.92;} },
+];
+
+const SAVE_KEY = 'fresh-city-save-v1';
+const TICK_MS = 250;
+
+// ---------- 状态 ----------
+function defaultState(){
+  return {
+    cash:120,
+    population:0,
+    happiness:65,
+    exp:0,
+    cityLevel:1,
+    zones:{ residential:{level:0}, commercial:{level:0}, industrial:{level:0}, park:{level:0}, civic:{level:0} },
+    staff:[],
+    savedAt:Date.now()
+  };
+}
+let S = load() || defaultState();
+
+// ---------- 工具 ----------
+const $ = id => document.getElementById(id);
+function fmt(n){
+  n = Math.floor(n);
+  if(n >= 1e6) return (n/1e6).toFixed(2)+'M';
+  if(n >= 1e4) return (n/1e3).toFixed(1)+'k';
+  return String(n);
+}
+function zone(id){ return S.zones[id].level; }
+
+// 员工加成汇总
+function bonuses(){
+  const b = { cashMul:1, costMul:1, bizMul:1, popMul:1, parkMul:1, happyMul:1 };
+  S.staff.forEach(id=>{ const s = STAFF.find(x=>x.id===id); if(s) s.apply(b); });
+  return b;
+}
+
+// 城市升级需求
+function expNext(level){ return Math.round(100 * Math.pow(level,1.5)); }
+function cityUpCost(level){ return Math.round(150 * Math.pow(level,1.6)); }
+
+// 区域升级费用
+function zoneCost(z){
+  const b = bonuses();
+  return Math.round(z.baseCost * Math.pow(z.growth, zone(z.id)) * b.costMul);
+}
+
+// 每秒产出（结算用）
+function production(){
+  const b = bonuses();
+  const resLv = zone('residential'), comLv = zone('commercial'), indLv = zone('industrial'),
+        parkLv = zone('park'), civicLv = zone('civic');
+
+  const globalMul = b.cashMul * (1 + 0.06*civicLv) * (1 + 0.03*(S.cityLevel-1));
+  let bizCash = (3*comLv + 5.5*indLv) * b.bizMul;
+  let taxCash = S.population * 0.12;
+  const cashPerSec = (bizCash + taxCash) * globalMul * happinessFactor();
+
+  const popCap = 10 + 8*resLv + 5*(S.cityLevel-1);
+  const popGain = resLv>0 ? 0.6*resLv*b.popMul*(1+0.10*parkLv*b.parkMul) : 0;
+
+  const happyDelta = (1.1*parkLv*b.parkMul*b.happyMul - 0.8*indLv);
+  return { cashPerSec, popCap, popGain, happyDelta, globalMul };
+}
+function happinessFactor(){
+  if(S.happiness >= 70) return 1.2;
+  if(S.happiness >= 50) return 1.0;
+  return 0.75;
+}
+
+// ---------- 存档 ----------
+function save(){
+  S.savedAt = Date.now();
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    const d = JSON.parse(raw);
+    return Object.assign(defaultState(), d);
+  }catch(e){ return null; }
+}
+function offlineReward(){
+  const now = Date.now();
+  const away = Math.min((now - (S.savedAt||now))/1000, 8*3600);
+  if(away < 60) return 0;
+  const p = production();
+  const gain = Math.floor(p.cashPerSec * away * 0.3);
+  if(gain > 0) S.cash += gain;
+  return { gain, minutes: Math.floor(away/60) };
+}
+
+// ---------- 操作 ----------
+function upgradeZone(z){
+  if(S.cityLevel < z.unlock) return;
+  const cost = zoneCost(z);
+  if(S.cash < cost) return;
+  S.cash -= cost;
+  S.zones[z.id].level++;
+  const gain = Math.max(1, Math.round(cost*0.2));
+  S.exp += gain;
+  render(); save();
+}
+
+function recruit(s){
+  if(S.staff.includes(s.id)) return;
+  if(S.cityLevel < s.unlock) return;
+  if(S.staff.length >= slotCount()) return;
+  if(S.cash < s.cost) return;
+  S.cash -= s.cost;
+  S.staff.push(s.id);
+  S.exp += 20;
+  render(); save();
+}
+
+function cityUpgrade(){
+  const need = expNext(S.cityLevel), cost = cityUpCost(S.cityLevel);
+  if(S.exp < need || S.cash < cost) return;
+  S.exp -= need;
+  S.cash -= cost;
+  S.cityLevel++;
+  render(); save();
+}
+
+function slotCount(){ return 2 + S.cityLevel; }
+
+// ---------- 渲染 ----------
+function render(){
+  const p = production();
+
+  // 顶栏
+  $('cityBadge').textContent = `城市 Lv.${S.cityLevel}`;
+
+  // 资源
+  const hf = happinessFactor();
+  $('resBar').innerHTML = `
+    <div class="res"><span class="ic">💰</span><div><span class="lab">金币</span><span class="val">${fmt(S.cash)}</span><span class="rate">+${fmt(p.cashPerSec)}/秒</span></div></div>
+    <div class="res"><span class="ic">👥</span><div><span class="lab">人口</span><span class="val">${fmt(S.population)}</span><span class="rate">/ ${fmt(p.popCap)}</span></div></div>
+    <div class="res"><span class="ic">😊</span><div><span class="lab">满意度</span><span class="val">${Math.round(S.happiness)}</span><span class="rate">×${hf.toFixed(2)}</span></div></div>
+    <div class="res"><span class="ic">⭐</span><div><span class="lab">声望</span><span class="val">${fmt(S.exp)}</span></div></div>
+  `;
+
+  // 剪影：建筑数量随住宅 + 城市等级
+  const bldCount = Math.min(12, 3 + zone('residential') + Math.floor(S.cityLevel/2));
+  const heights = [70,95,55,110,80,65,100,75,90,60,105,85];
+  const palette = ['#cfe3df','#bcd9d4','#d9e8e4','#c4deda','#e2ede9'];
+  let scene = '';
+  for(let i=0;i<bldCount;i++){
+    const h = heights[i % heights.length];
+    const w = 34 + (i%3)*6;
+    scene += `<div class="bld" style="height:${h}px;width:${w}px;background:${palette[i%palette.length]}"></div>`;
+  }
+  $('scene').innerHTML = scene;
+  $('skylineHint').textContent = `当前 ${fmt(S.population)} 位居民 · 满意度 ${Math.round(S.happiness)} · 继续升级让城市更繁荣`;
+
+  // 区域卡片
+  $('zoneGrid').innerHTML = ZONES.map(z=>{
+    const lv = zone(z.id);
+    const locked = S.cityLevel < z.unlock;
+    const cost = zoneCost(z);
+    const afford = S.cash >= cost;
+    let stat = '';
+    if(z.id==='commercial') stat = `<span>产出 <b>${fmt(3*lv*bonuses().bizMul)}</b> 金币/秒</span>`;
+    if(z.id==='industrial') stat = `<span>产出 <b>${fmt(5.5*lv*bonuses().bizMul)}</b> 金币/秒</span><span>满意度 -${0.8*lv}/秒</span>`;
+    if(z.id==='residential') stat = `<span>人口上限 <b>${fmt(10+8*lv)}</b></span><span>增速 <b>${p.popGain.toFixed(1)}</b> 人/秒</span>`;
+    if(z.id==='park') stat = `<span>满意度回升 <b>${(1.1*lv*bonuses().parkMul*bonuses().happyMul).toFixed(1)}</b>/秒</span><span>人口 +${10*lv}%</span>`;
+    if(z.id==='civic') stat = `<span>全局金币 <b>+${6*lv}%</b></span>`;
+
+    const btn = locked
+      ? `<div class="lock-note">🔒 城市等级 ${z.unlock} 解锁</div>`
+      : `<button class="btn primary" ${afford?'':'disabled'}>升级 · <span class="cost">💰 ${fmt(cost)}</span></button>`;
+    return `<div class="card">
+      <div class="head"><div class="ic">${z.icon}</div><div class="nm">${z.name}</div><div class="lv">Lv.${lv}</div></div>
+      <div class="desc">${z.desc}</div>
+      <div class="stat">${stat}</div>
+      ${btn}
+    </div>`;
+  }).join('');
+
+  // 员工槽位提示
+  $('staffSlot').innerHTML = `已招募 <b>${S.staff.length}</b> / ${slotCount()} 人`;
+
+  // 员工卡片
+  $('staffGrid').innerHTML = STAFF.map(s=>{
+    const hired = S.staff.includes(s.id);
+    const locked = S.cityLevel < s.unlock;
+    const full = S.staff.length >= slotCount();
+    const afford = S.cash >= s.cost;
+    let btn;
+    if(hired) btn = `<button class="btn ghost" disabled>✓ 已入职</button>`;
+    else if(locked) btn = `<div class="lock-note">🔒 城市等级 ${s.unlock} 解锁</div>`;
+    else if(full) btn = `<div class="lock-note">员工槽位已满，提升城市等级扩充</div>`;
+    else btn = `<button class="btn primary" ${afford?'':'disabled'}>招募 · <span class="cost">💰 ${fmt(s.cost)}</span></button>`;
+    return `<div class="card">
+      <div class="head"><div class="ic">${s.icon}</div><div class="nm">${s.name}</div>${hired?'<div class="lv">在职</div>':''}</div>
+      <div class="desc">${s.desc}</div>
+      ${btn}
+    </div>`;
+  }).join('');
+
+  // 城市升级
+  const need = expNext(S.cityLevel), cost = cityUpCost(S.cityLevel);
+  const pct = Math.min(100, S.exp/need*100);
+  $('expBar').style.width = pct + '%';
+  $('expLabel').textContent = `声望 ${fmt(S.exp)} / ${fmt(need)} · 升级花费 💰 ${fmt(cost)}`;
+  const canUp = S.exp >= need && S.cash >= cost;
+  const cityBtn = $('cityUpBtn');
+  cityBtn.disabled = !canUp;
+  cityBtn.innerHTML = `升级城市 · 💰 ${fmt(cost)}`;
+}
+
+// ---------- 事件绑定（事件委托） ----------
+document.addEventListener('click', e=>{
+  const btn = e.target.closest('.btn');
+  if(!btn || btn.disabled) return;
+  const card = btn.closest('.card');
+  if(!card) return;
+  const zoneEl = [...$('zoneGrid').children].indexOf(card);
+  if(zoneEl >= 0 && zoneEl < ZONES.length){ upgradeZone(ZONES[zoneEl]); return; }
+  const staffEl = [...$('staffGrid').children].indexOf(card);
+  if(staffEl >= 0 && staffEl < STAFF.length){ recruit(STAFF[staffEl]); return; }
+});
+$('cityUpBtn').addEventListener('click', cityUpgrade);
+$('resetBtn').addEventListener('click', ()=>{
+  if(confirm('确定要清空存档、重新开始吗？')){
+    localStorage.removeItem(SAVE_KEY);
+    S = defaultState();
+    render(); save();
+  }
+});
+
+// ---------- 主循环 ----------
+function tick(){
+  const dt = TICK_MS/1000;
+  const p = production();
+
+  S.cash += p.cashPerSec * dt;
+  // 人口向上限靠拢
+  if(S.population < p.popCap){
+    S.population = Math.min(p.popCap, S.population + p.popGain * dt);
+  }else if(S.population > p.popCap){
+    S.population = Math.max(p.popCap, S.population - 0.3*dt);
+  }
+  // 满意度变化
+  S.happiness = Math.min(100, Math.max(0, S.happiness + p.happyDelta * dt));
+
+  render();
+}
+
+// ---------- 启动 ----------
+(function init(){
+  const off = offlineReward();
+  render();
+  if(off.gain > 0){
+    showModal('欢迎回来 🌙', `你离开了约 ${off.minutes} 分钟，城市自动积累了 <b>${fmt(off.gain)}</b> 金币（离线收益 30%）。`);
+  }
+  setInterval(tick, TICK_MS);
+  setInterval(save, 5000);
+  window.addEventListener('beforeunload', save);
+})();
+
+function showModal(title, html){
+  const mask = document.createElement('div');
+  mask.className = 'modal-mask';
+  mask.innerHTML = `<div class="modal"><h3>${title}</h3><p>${html}</p><button class="btn primary" id="modalOk">好的</button></div>`;
+  document.body.appendChild(mask);
+  mask.querySelector('#modalOk').addEventListener('click', ()=>mask.remove());
+}
+</script>
+</body>
+</html>
